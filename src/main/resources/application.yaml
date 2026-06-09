@@ -35,8 +35,9 @@ spring:
           json:
             trusted:
               packages: "*"
+        enable.auto.commit: false
     listener:
-      ack-mode: record
+      ack-mode: manual
 
   flyway:
     enabled: true
@@ -53,3 +54,6 @@ logging:
     com.example: DEBUG            # ??? ?????? ??????
     org.springframework: WARN     # ??? Spring ??????????
     org.hibernate: WARN          # ??? Hibernate
+#    org.springframework.kafka: TRACE
+#    org.springframework.kafka.listener: TRACE
+#    org.apache.kafka.clients.consumer.internals: TRACE
