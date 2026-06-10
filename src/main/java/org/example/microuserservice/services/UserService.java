@@ -16,22 +16,20 @@ import org.springframework.stereotype.Service;
 public class UserService {
     private final UserProfileRepository userProfileRepository;
 
-//    @Transactional
+    @Transactional
     @KafkaListener(
             topics = "user-created",
             groupId = "${spring.kafka.consumer.group-id}",
             containerFactory = "kafkaListenerContainerFactory"
     )
     public void handleUserCreatedEvent(UserCreatedEvent event, Acknowledgment ack) {
-        throw new RuntimeException("boom");
-//        log.info("СОБЫТИЕ ПРИШЛО");
-//
-//        UserProfile user = new UserProfile(event.getUserId(), event.getEmail(), event.getFirstName(), event.getLastName(), event.getPhone());
-//
-////        throw new RuntimeException("Ошибка");
-//        userProfileRepository.save(user);
-//        ack.acknowledge();
-//        log.info("UserID: {}", event.getUserId());
-//        log.info("УСПЕШНО СОЗДАН!");
+        log.info("СОБЫТИЕ ПРИШЛО");
+
+        UserProfile user = new UserProfile(event.getUserId(), event.getEmail(), event.getFirstName(), event.getLastName(), event.getPhone());
+
+        userProfileRepository.save(user);
+        ack.acknowledge();
+        log.info("UserID: {}", event.getUserId());
+        log.info("УСПЕШНО СОЗДАН!");
     }
 }

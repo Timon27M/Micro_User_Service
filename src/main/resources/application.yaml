@@ -46,14 +46,13 @@ spring:
     locations: classpath:db/migration
     validate-on-migrate: true
     clean-disabled: false
-    clean-on-validation-error: false
 
 logging:
   level:
-    root: INFO                    # ????? ??????? ??? ????? ??????????
-    com.example: DEBUG            # ??? ?????? ??????
-    org.springframework: WARN     # ??? Spring ??????????
-    org.hibernate: WARN          # ??? Hibernate
+    root: INFO
+    com.example: DEBUG
+    org.springframework: WARN
+    org.hibernate: WARN
 #    org.springframework.kafka: TRACE
 #    org.springframework.kafka.listener: TRACE
 #    org.apache.kafka.clients.consumer.internals: TRACE

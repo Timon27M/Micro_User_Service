@@ -87,15 +87,30 @@ public class KafkaConsumerConfig {
         factory.getContainerProperties()
                 .setAckMode(ContainerProperties.AckMode.MANUAL);
 
-//        // 🔑 Обработчик ошибок, который НЕ коммитит offset при ошибке
-//        DefaultErrorHandler errorHandler = new DefaultErrorHandler(
-//                (record, exception) -> {
-//                    // Ничего не делаем — offset НЕ коммитится
-//                },
-//                new FixedBackOff(1L, 1L)  // 0 ретраев
-//        );
-//        errorHandler.setCommitRecovered(false);  // ключевая настройка
-//        factory.setCommonErrorHandler(errorHandler);
+        factory.setCommonErrorHandler(kafkaErrorHandler());
+
         return factory;
+    }
+
+    @Bean
+    public DefaultErrorHandler kafkaErrorHandler() {
+        FixedBackOff backOff = new FixedBackOff(15_000L, 5L);
+
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(backOff);
+
+        errorHandler.setRetryListeners(
+                (record, ex, deliveryAttempt) -> {
+                    log.error(
+                            "Retry #{} for topic={}, partition={}, offset={}",
+                            deliveryAttempt,
+                            record.topic(),
+                            record.partition(),
+                            record.offset(),
+                            ex
+                    );
+                }
+        );
+
+        return errorHandler;
     }
 }

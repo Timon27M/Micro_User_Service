@@ -58,7 +58,7 @@ public class UserProfile {
         this.lastName = lastName;
         this.phone = phone;
 
-//        this.acceptStatus = AcceptStatus.ACCEPT;
+        this.acceptStatus = AcceptStatus.ACCEPT;
         this.createdAt = Instant.now();
     }
 

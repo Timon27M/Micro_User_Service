@@ -69,14 +69,12 @@
             <artifactId>flyway-core</artifactId>
             <scope>compile</scope>
         </dependency>
-<!--            <version>12.1.1</version>-->
 
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
-<!--            <version>12.1.1</version>-->
 
         <dependency>
             <groupId>me.paulschwarz</groupId>
@@ -180,7 +178,7 @@
             <plugin>
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
-<!--                <version>12.1.1</version>-->
+                <version>10.10.0</version>
                 <configuration>
                     <url>jdbc:postgresql://localhost:5551/user_service_db</url>
                     <user>postgres</user>
@@ -196,7 +194,7 @@
                     <dependency>
                         <groupId>org.flywaydb</groupId>
                         <artifactId>flyway-database-postgresql</artifactId>
-<!--                        <version>12.1.1</version>-->
+                        <version>10.10.0</version>
                     </dependency>
                 </dependencies>
             </plugin>
