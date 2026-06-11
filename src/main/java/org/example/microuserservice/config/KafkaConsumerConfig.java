@@ -1,5 +1,6 @@
 package org.example.microuserservice.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.example.microuserservice.events.UserCreatedEvent;
@@ -10,13 +11,17 @@ import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
-import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
+import org.springframework.kafka.listener.ContainerProperties;
+import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.kafka.support.serializer.JsonDeserializer;
+import org.springframework.util.backoff.FixedBackOff;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
 @EnableKafka
+@Slf4j
 public class KafkaConsumerConfig {
 
     @Value("${spring.kafka.bootstrap-servers}")
@@ -39,6 +44,8 @@ public class KafkaConsumerConfig {
                 groupId
         );
 
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+
         props.put(
                 ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
                 StringDeserializer.class
@@ -46,7 +53,7 @@ public class KafkaConsumerConfig {
 
         props.put(
                 ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
-                JacksonJsonDeserializer.class
+                JsonDeserializer.class
         );
 
         props.put(
@@ -54,12 +61,15 @@ public class KafkaConsumerConfig {
                 "earliest"
         );
 
-        JacksonJsonDeserializer<UserCreatedEvent> deserializer =
-                new JacksonJsonDeserializer<>(UserCreatedEvent.class);
+        JsonDeserializer<UserCreatedEvent> deserializer =
+                new JsonDeserializer<>(UserCreatedEvent.class);
 
         // Игнорируем __TypeId__ заголовок
         deserializer.setRemoveTypeHeaders(true);
         deserializer.setUseTypeHeaders(false);
+
+        log.error("ENABLE_AUTO_COMMIT={}",
+                props.get(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG));
 
         return new DefaultKafkaConsumerFactory<>
                 (props,
@@ -73,6 +83,34 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, UserCreatedEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory());
+
+        factory.getContainerProperties()
+                .setAckMode(ContainerProperties.AckMode.MANUAL);
+
+        factory.setCommonErrorHandler(kafkaErrorHandler());
+
         return factory;
+    }
+
+    @Bean
+    public DefaultErrorHandler kafkaErrorHandler() {
+        FixedBackOff backOff = new FixedBackOff(15_000L, 5L);
+
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(backOff);
+
+        errorHandler.setRetryListeners(
+                (record, ex, deliveryAttempt) -> {
+                    log.error(
+                            "Retry #{} for topic={}, partition={}, offset={}",
+                            deliveryAttempt,
+                            record.topic(),
+                            record.partition(),
+                            record.offset(),
+                            ex
+                    );
+                }
+        );
+
+        return errorHandler;
     }
 }
