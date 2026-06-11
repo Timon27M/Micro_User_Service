@@ -69,13 +69,13 @@ public class UserProfile {
         REJECTED
     }
 
-//    // Вспомогательные методы для работы с enum
-//    @Transient
-//    public AcceptStatus getAcceptStatusEnum() {
-//        return this.acceptStatus;
-//    }
-//
-//    public void setAcceptStatusEnum(AcceptStatus status) {
-//        this.acceptStatus = status;
-//    }
+    // Вспомогательные методы для работы с enum
+    @Transient
+    public AcceptStatus getAcceptStatusEnum() {
+        return this.acceptStatus;
+    }
+
+    public void setAcceptStatusEnum(AcceptStatus status) {
+        this.acceptStatus = status;
+    }
 }
