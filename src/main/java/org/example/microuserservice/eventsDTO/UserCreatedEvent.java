@@ -1,4 +1,4 @@
-package org.example.microuserservice.events;
+package org.example.microuserservice.eventsDTO;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
