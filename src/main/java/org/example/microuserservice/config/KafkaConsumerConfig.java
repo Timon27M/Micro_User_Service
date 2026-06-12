@@ -1,9 +1,11 @@
 package org.example.microuserservice.config;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.example.microuserservice.events.UserCreatedEvent;
+import org.example.microuserservice.components.UserCreatedFailureRecoverer;
+import org.example.microuserservice.eventsDTO.UserCreatedEvent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,6 +23,7 @@ import java.util.Map;
 
 @Configuration
 @EnableKafka
+@RequiredArgsConstructor
 @Slf4j
 public class KafkaConsumerConfig {
 
@@ -29,6 +32,8 @@ public class KafkaConsumerConfig {
 
     @Value("${spring.kafka.consumer.group-id}")
     private String groupId;
+
+    private final UserCreatedFailureRecoverer recoverer;
 
     @Bean
     public ConsumerFactory<String, UserCreatedEvent> consumerFactory() {
@@ -87,16 +92,18 @@ public class KafkaConsumerConfig {
         factory.getContainerProperties()
                 .setAckMode(ContainerProperties.AckMode.MANUAL);
 
-        factory.setCommonErrorHandler(kafkaErrorHandler());
+        factory.setCommonErrorHandler(kafkaErrorHandler(recoverer));
 
         return factory;
     }
 
     @Bean
-    public DefaultErrorHandler kafkaErrorHandler() {
-        FixedBackOff backOff = new FixedBackOff(15_000L, 5L);
+    public DefaultErrorHandler kafkaErrorHandler(UserCreatedFailureRecoverer recoverer) {
+        FixedBackOff backOff = new FixedBackOff(3_000L, 3L);
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(backOff);
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, backOff);
+
+
 
         errorHandler.setRetryListeners(
                 (record, ex, deliveryAttempt) -> {

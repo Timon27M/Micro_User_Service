@@ -24,6 +24,10 @@ spring:
   kafka:
     bootstrap-servers: localhost:29092
 
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
     consumer:
       group-id: user-service
       auto-offset-reset: earliest
@@ -34,7 +38,7 @@ spring:
         spring:
           json:
             trusted:
-              packages: "*"
+              packages: "org.example.microuserservice.eventsDTO"
         enable.auto.commit: false
     listener:
       ack-mode: manual
