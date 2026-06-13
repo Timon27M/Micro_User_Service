@@ -41,7 +41,7 @@ spring:
               type:
                 headers: false
             trusted:
-              packages: "AuthService"
+              packages: "*"
         enable.auto.commit: false
     listener:
       ack-mode: manual

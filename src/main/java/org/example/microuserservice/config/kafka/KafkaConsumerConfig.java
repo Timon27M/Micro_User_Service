@@ -73,7 +73,7 @@ public class KafkaConsumerConfig {
 //        deserializer.setRemoveTypeHeaders(true);
 //        deserializer.setUseTypeHeaders(false);
 
-        deserializer.addTrustedPackages("com.example.microService.dto.kafka.UserCreatedEvent");
+        deserializer.addTrustedPackages("*");
         deserializer.setUseTypeHeaders(true);
 
         return new DefaultKafkaConsumerFactory<>
