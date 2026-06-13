@@ -1,4 +1,4 @@
-package org.example.microuserservice.config;
+package org.example.microuserservice.config.kafka;
 
 
 import org.apache.kafka.clients.producer.ProducerConfig;

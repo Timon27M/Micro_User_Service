@@ -1,11 +1,10 @@
-package org.example.microuserservice.config;
+package org.example.microuserservice.config.kafka;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.example.microuserservice.components.eventsRecoverers.UserCreatedFailureRecoverer;
-import org.example.microuserservice.eventsDTO.UserCreatedEvent;
+import org.example.microuserservice.components.recoverers.routers.KafkaRecovererRouter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,10 +32,10 @@ public class KafkaConsumerConfig {
     @Value("${spring.kafka.consumer.group-id}")
     private String groupId;
 
-    private final UserCreatedFailureRecoverer recoverer;
+    private final KafkaRecovererRouter recovererRouter;
 
     @Bean
-    public ConsumerFactory<String, UserCreatedEvent> consumerFactory() {
+    public ConsumerFactory<String, Object> consumerFactory() {
         Map<String, Object> props = new HashMap<>();
 
         props.put(
@@ -66,14 +65,15 @@ public class KafkaConsumerConfig {
                 "earliest"
         );
 
-        JsonDeserializer<UserCreatedEvent> deserializer =
-                new JsonDeserializer<>(UserCreatedEvent.class);
+        JsonDeserializer<Object> deserializer =
+                new JsonDeserializer<>();
+
 
 //        // Игнорируем __TypeId__ заголовок
 //        deserializer.setRemoveTypeHeaders(true);
 //        deserializer.setUseTypeHeaders(false);
 
-        deserializer.addTrustedPackages("org.example.microuserservice.eventsDTO");
+        deserializer.addTrustedPackages("com.example.microService.dto.kafka.UserCreatedEvent");
         deserializer.setUseTypeHeaders(true);
 
         return new DefaultKafkaConsumerFactory<>
@@ -83,27 +83,25 @@ public class KafkaConsumerConfig {
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, UserCreatedEvent>
-    kafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, UserCreatedEvent> factory =
+    public ConcurrentKafkaListenerContainerFactory<String, Object>
+    kafkaListenerContainerFactory(DefaultErrorHandler kafkaErrorHandler) {
+        ConcurrentKafkaListenerContainerFactory<String, Object> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory());
 
         factory.getContainerProperties()
                 .setAckMode(ContainerProperties.AckMode.MANUAL);
 
-        factory.setCommonErrorHandler(kafkaErrorHandler(recoverer));
+        factory.setCommonErrorHandler(kafkaErrorHandler);
 
         return factory;
     }
 
     @Bean
-    public DefaultErrorHandler kafkaErrorHandler(UserCreatedFailureRecoverer recoverer) {
+    public DefaultErrorHandler kafkaErrorHandler() {
         FixedBackOff backOff = new FixedBackOff(3_000L, 3L);
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, backOff);
-
-
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recovererRouter, backOff);
 
         errorHandler.setRetryListeners(
                 (record, ex, deliveryAttempt) -> {
