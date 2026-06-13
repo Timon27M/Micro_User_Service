@@ -1,4 +1,4 @@
-package org.example.microuserservice.components;
+package org.example.microuserservice.components.eventsRecoverers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

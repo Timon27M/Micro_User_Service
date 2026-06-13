@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.example.microuserservice.components.UserCreatedFailureRecoverer;
+import org.example.microuserservice.components.eventsRecoverers.UserCreatedFailureRecoverer;
 import org.example.microuserservice.eventsDTO.UserCreatedEvent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -69,12 +69,12 @@ public class KafkaConsumerConfig {
         JsonDeserializer<UserCreatedEvent> deserializer =
                 new JsonDeserializer<>(UserCreatedEvent.class);
 
-        // Игнорируем __TypeId__ заголовок
-        deserializer.setRemoveTypeHeaders(true);
-        deserializer.setUseTypeHeaders(false);
+//        // Игнорируем __TypeId__ заголовок
+//        deserializer.setRemoveTypeHeaders(true);
+//        deserializer.setUseTypeHeaders(false);
 
-        log.error("ENABLE_AUTO_COMMIT={}",
-                props.get(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG));
+        deserializer.addTrustedPackages("org.example.microuserservice.eventsDTO");
+        deserializer.setUseTypeHeaders(true);
 
         return new DefaultKafkaConsumerFactory<>
                 (props,
