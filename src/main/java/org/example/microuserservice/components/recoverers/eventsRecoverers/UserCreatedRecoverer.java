@@ -1,11 +1,11 @@
 package org.example.microuserservice.components.recoverers.eventsRecoverers;
 
+import com.finflow.events.user.UserCreatedEvent;
+import com.finflow.events.userrecoverer.UserCreatedFailedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.example.microuserservice.config.kafka.KafkaTopicsProperties;
-import org.example.microuserservice.eventsDTO.UserCreatedEvent;
-import org.example.microuserservice.eventsDTO.UserCreatedFailedEvent;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
@@ -34,24 +34,23 @@ public class UserCreatedRecoverer implements EventRecoverer {
         }
 
         UserCreatedFailedEvent failedEvent =
-                UserCreatedFailedEvent.builder()
-                        .sourceService("user-profile-service")
-                        .sourceTopic(record.topic())
-                        .sourcePartition(record.partition())
-                        .sourceOffset(record.offset())
-                        .sourceTimestamp(
-                                Instant.ofEpochMilli(record.timestamp())
-                        )
-                        .userId(userEvent.getUserId())
-                        .email(userEvent.getEmail())
-                        .firstName(userEvent.getFirstName())
-                        .lastName(userEvent.getLastName())
-                        .phone(userEvent.getPhone())
-
-                        .errorType(ex.getClass().getSimpleName())
-                        .errorMessage(ex.getMessage())
-
-                        .build();
+                new UserCreatedFailedEvent(
+                        "user-profile-service",
+                        record.topic(),
+                        record.partition(),
+                        record.offset(),
+                        Instant.ofEpochMilli(record.timestamp()),
+                        userEvent.getUserId(),
+                        userEvent.getEmail(),
+                        userEvent.getFirstName(),
+                        userEvent.getLastName(),
+                        userEvent.getPhone(),
+                        ex.getClass().getSimpleName(),
+                        ex.getMessage(),
+                        null,
+                        null,
+                        null
+                );
 
         log.error("RECOVERER CALLED OFFSET={}", record.offset());
         kafkaTemplate.send(
