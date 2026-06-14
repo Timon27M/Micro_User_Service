@@ -68,11 +68,6 @@ public class KafkaConsumerConfig {
         JsonDeserializer<Object> deserializer =
                 new JsonDeserializer<>();
 
-
-//        // Игнорируем __TypeId__ заголовок
-//        deserializer.setRemoveTypeHeaders(true);
-//        deserializer.setUseTypeHeaders(false);
-
         deserializer.addTrustedPackages("*");
         deserializer.setUseTypeHeaders(true);
 
