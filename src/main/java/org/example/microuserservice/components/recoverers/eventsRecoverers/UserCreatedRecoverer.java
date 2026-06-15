@@ -1,7 +1,7 @@
 package org.example.microuserservice.components.recoverers.eventsRecoverers;
 
 import com.finflow.events.user.UserCreatedEvent;
-import com.finflow.events.userrecoverer.UserCreatedFailedEvent;
+import com.finflow.events.user.UserCreatedFailedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
