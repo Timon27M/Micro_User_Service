@@ -1,14 +1,13 @@
 package org.example.microuserservice.services;
 
-import com.finflow.events.user.UserCreatedEvent;
-import jakarta.transaction.Transactional;
+import com.finflow.events.user.create.UserCreatedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.microuserservice.entities.UserProfile;
 import org.example.microuserservice.repositories.UserProfileRepository;
-import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
@@ -16,18 +15,12 @@ import org.springframework.stereotype.Service;
 public class UserService {
     private final UserProfileRepository userProfileRepository;
 
-    @Transactional
-    @KafkaListener(
-            topics = "user-created",
-            groupId = "${spring.kafka.consumer.group-id}",
-            containerFactory = "kafkaListenerContainerFactory"
-    )
     public void handleUserCreatedEvent(UserCreatedEvent event, Acknowledgment ack) {
         log.info("СОБЫТИЕ ПРИШЛО");
 
         UserProfile user = new UserProfile(event.getUserId(), event.getEmail(), event.getFirstName(), event.getLastName(), event.getPhone());
 
-        userProfileRepository.save(user);
+        userProfileRepository.saveAndFlush(user);
         ack.acknowledge();
         log.info("UserID: {}", event.getUserId());
         log.info("УСПЕШНО СОЗДАН!");

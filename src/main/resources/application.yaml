@@ -5,6 +5,8 @@ spring:
   application:
      name: MicroUserService
 
+  import: optional:file:.env[.properties]
+
   datasource:
     url: jdbc:postgresql://localhost:${POSTGRES_PORT}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
@@ -53,12 +55,6 @@ spring:
     locations: classpath:db/migration
     validate-on-migrate: true
     clean-disabled: false
-
-app:
-  kafka:
-    topics:
-      user-created-failed: user-created-failed
-      user-created: user-created
 
 logging:
   level:

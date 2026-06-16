@@ -40,7 +40,7 @@ public class UserProfile {
     private String citizenship;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "accept_status", nullable = false, length = 7)
+    @Column(name = "accept_status", nullable = false, length = 40)
     private AcceptStatus acceptStatus;
 
     @CreationTimestamp
@@ -58,7 +58,7 @@ public class UserProfile {
         this.lastName = lastName;
         this.phone = phone;
 
-//        this.acceptStatus = AcceptStatus.REJECTED;
+        this.acceptStatus = AcceptStatus.REJECTED;
         this.createdAt = Instant.now();
     }
 

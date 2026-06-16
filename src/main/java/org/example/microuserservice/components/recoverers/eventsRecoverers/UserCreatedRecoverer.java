@@ -1,11 +1,11 @@
 package org.example.microuserservice.components.recoverers.eventsRecoverers;
 
-import com.finflow.events.user.UserCreatedEvent;
-import com.finflow.events.user.UserCreatedFailedEvent;
+import com.finflow.events.EventTopics;
+import com.finflow.events.user.create.UserCreateFailedEvent;
+import com.finflow.events.user.create.UserCreatedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
-import org.example.microuserservice.config.kafka.KafkaTopicsProperties;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
@@ -16,7 +16,6 @@ import java.time.Instant;
 @Slf4j
 public class UserCreatedRecoverer implements EventRecoverer {
     private final KafkaTemplate<String, Object> kafkaTemplate;
-    private final KafkaTopicsProperties topics;
 
     @Override
     public Class<?> supports() {
@@ -33,8 +32,8 @@ public class UserCreatedRecoverer implements EventRecoverer {
             );
         }
 
-        UserCreatedFailedEvent failedEvent =
-                new UserCreatedFailedEvent(
+        UserCreateFailedEvent failedEvent =
+                new UserCreateFailedEvent(
                         "user-profile-service",
                         record.topic(),
                         record.partition(),
@@ -54,7 +53,7 @@ public class UserCreatedRecoverer implements EventRecoverer {
 
         log.error("RECOVERER CALLED OFFSET={}", record.offset());
         kafkaTemplate.send(
-                topics.userCreatedFailed(),
+                EventTopics.USER_CREATE_FAILED,
                 failedEvent
         );
     }
