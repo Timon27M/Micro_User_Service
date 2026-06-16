@@ -40,7 +40,7 @@ public class UserProfile {
     private String citizenship;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "accept_status", nullable = false, length = 7)
+    @Column(name = "accept_status", nullable = false, length = 40)
     private AcceptStatus acceptStatus;
 
     @CreationTimestamp

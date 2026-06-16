@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS user_profile (
     country VARCHAR(40) DEFAULT NULL,
     citizenship VARCHAR(40) DEFAULT NULL,
 
-    accept_status VARCHAR(7) NOT NULL,
+    accept_status VARCHAR(40) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT NULL,
 
