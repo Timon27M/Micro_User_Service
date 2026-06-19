@@ -7,7 +7,6 @@ import org.example.microuserservice.entities.UserProfile;
 import org.example.microuserservice.repositories.UserProfileRepository;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j

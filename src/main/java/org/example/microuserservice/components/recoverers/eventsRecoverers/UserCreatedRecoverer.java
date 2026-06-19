@@ -34,6 +34,7 @@ public class UserCreatedRecoverer implements EventRecoverer {
 
         UserCreateFailedEvent failedEvent =
                 new UserCreateFailedEvent(
+                        userEvent.getEventId(),
                         "user-profile-service",
                         record.topic(),
                         record.partition(),
@@ -54,6 +55,7 @@ public class UserCreatedRecoverer implements EventRecoverer {
         log.error("RECOVERER CALLED OFFSET={}", record.offset());
         kafkaTemplate.send(
                 EventTopics.USER_CREATE_FAILED,
+                failedEvent.getUserId().toString(),
                 failedEvent
         );
     }

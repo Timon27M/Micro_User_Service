@@ -17,7 +17,8 @@ public class UserEventsListener {
     @Transactional
     @KafkaListener(
             topics = EventTopics.USER_CREATED,
-            groupId = "${spring.kafka.consumer.group-id}"
+            groupId = "${spring.kafka.consumer.group-id}",
+            concurrency = "6"
     )
     public void userCreatedEventListen(UserCreatedEvent event, Acknowledgment ack) {
         userService.handleUserCreatedEvent(event, ack);
