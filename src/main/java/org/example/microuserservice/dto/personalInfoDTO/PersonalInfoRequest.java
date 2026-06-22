@@ -19,6 +19,7 @@ public record PersonalInfoRequest (
         String country,
 
         @NotNull(message = "Гражданство обьязательно")
+        @Size(min = 3, max = 40)
         String citizenship
     ) {}
 
