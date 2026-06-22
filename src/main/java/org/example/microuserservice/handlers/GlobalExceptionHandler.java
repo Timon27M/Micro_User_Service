@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.ServletException;
 import lombok.extern.slf4j.Slf4j;
 import org.example.microuserservice.dto.global.ErrorResponse;
+import org.example.microuserservice.exceptions.AccountAlreadyConfirmedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -66,6 +67,13 @@ public class GlobalExceptionHandler {
         log.error(ex.getMessage());
         ErrorResponse error = new ErrorResponse(403, "Access Denied: Admin role required");
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
+    @ExceptionHandler(AccountAlreadyConfirmedException.class)
+    public ResponseEntity<ErrorResponse> handleGeneralException(AccountAlreadyConfirmedException ex) {
+        log.error(ex.getMessage());
+        ErrorResponse error = new ErrorResponse(409, "Account already confirmed");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler(Exception.class)

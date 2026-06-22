@@ -41,7 +41,7 @@ public class UserProfile {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "accept_status", nullable = false, length = 40)
-    private AcceptStatus acceptStatus;
+    private AcceptStatus acceptStatus = AcceptStatus.REJECTED;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -57,9 +57,6 @@ public class UserProfile {
         this.firstName = firstName;
         this.lastName = lastName;
         this.phone = phone;
-
-        this.acceptStatus = AcceptStatus.REJECTED;
-        this.createdAt = Instant.now();
     }
 
     protected UserProfile() {}
@@ -77,5 +74,13 @@ public class UserProfile {
 
     public void setAcceptStatusEnum(AcceptStatus status) {
         this.acceptStatus = status;
+    }
+
+    public boolean isAccepted() {
+        return this.acceptStatus == AcceptStatus.ACCEPT;
+    }
+
+    public boolean isRejected() {
+        return this.acceptStatus == AcceptStatus.REJECTED;
     }
 }

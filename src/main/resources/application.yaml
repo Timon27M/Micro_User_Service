@@ -48,6 +48,12 @@ spring:
     listener:
       ack-mode: manual
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:${KEYCLOAK_PORT}/realms/finflow
+
   flyway:
     enabled: true
     baseline-on-migrate: true
