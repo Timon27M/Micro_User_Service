@@ -25,3 +25,4 @@ CREATE INDEX idx_user_profile_email ON user_profile (email);
 CREATE INDEX idx_user_profile_phone ON user_profile (phone);
 
 
+

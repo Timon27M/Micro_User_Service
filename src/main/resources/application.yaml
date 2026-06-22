@@ -23,6 +23,10 @@ spring:
         format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true  # ← Отклонять запросы с неизвестными полями
+
   kafka:
     bootstrap-servers: localhost:${KAFKA_EXTERNAL_PORT}
 
@@ -47,6 +51,12 @@ spring:
         enable.auto.commit: false
     listener:
       ack-mode: manual
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:${KEYCLOAK_PORT}/realms/finflow
 
   flyway:
     enabled: true

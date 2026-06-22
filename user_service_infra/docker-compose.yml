@@ -27,4 +27,4 @@ volumes:
 
 networks:
   user-service-network:
-    driver: bridge
+  driver: bridge

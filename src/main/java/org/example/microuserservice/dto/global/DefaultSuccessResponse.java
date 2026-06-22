@@ -10,12 +10,11 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DefaultSuccessResponse {
-  private int status;
+  private int status = 200;
   private String message = "SUCCESS";
   private LocalDateTime timestamp;
 
   public DefaultSuccessResponse(String message) {
-    this.status = 200;
     this.message = message;
     this.timestamp = LocalDateTime.now();
   }
