@@ -79,7 +79,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
         log.error(ex.getMessage());
-        ErrorResponse error = new ErrorResponse(500, "Внутренняя ошибка сервера");
+        ErrorResponse error = new ErrorResponse(500, ex.getMessage() != null ? ex.getMessage() : "Внутренняя ошибка сервера");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 

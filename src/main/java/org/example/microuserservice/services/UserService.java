@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.microuserservice.dto.personalInfoDTO.PersonalInfoRequest;
 import org.example.microuserservice.entities.UserProfile;
 import org.example.microuserservice.exceptions.AccountAlreadyConfirmedException;
+import org.example.microuserservice.grpc.clients.AccountGrpcClient;
 import org.example.microuserservice.repositories.UserProfileRepository;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserService {
     private final UserProfileRepository userProfileRepository;
+    private final AccountGrpcClient accountGrpcClient;
 
     public void handleUserCreatedEvent(UserCreatedEvent event, Acknowledgment ack) {
         log.info("СОБЫТИЕ ПРИШЛО");
@@ -47,7 +49,9 @@ public class UserService {
         userProfile.setCountry(request.country());
         userProfile.setAcceptStatus(UserProfile.AcceptStatus.ACCEPT);
 
-        userProfileRepository.save(userProfile);
+        userProfileRepository.saveAndFlush(userProfile);
+
+        accountGrpcClient.createAccount(userId);
     }
 
 }

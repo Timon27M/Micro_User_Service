@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS user_profile (
     CONSTRAINT pk_user_profile PRIMARY KEY (user_id),
 
     CONSTRAINT check_email_valid CHECK ( email ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' ),
-    CONSTRAINT check_phone_valid CHECK (phone ~ '^[0-9]{12}$'),
+    CONSTRAINT check_phone_valid CHECK ( phone ~ '^[0-9]{12}$' ),
 
     CONSTRAINT check_first_name_capitalized CHECK (first_name IS NULL OR first_name ~ '^[A-ZА-ЯЁ][a-zа-яё]*$'),
     CONSTRAINT check_last_name_capitalized CHECK (last_name IS NULL OR last_name ~ '^[A-ZА-ЯЁ][a-zа-яё]*$')
@@ -23,6 +23,3 @@ CREATE TABLE IF NOT EXISTS user_profile (
 
 CREATE INDEX idx_user_profile_email ON user_profile (email);
 CREATE INDEX idx_user_profile_phone ON user_profile (phone);
-
-
-
