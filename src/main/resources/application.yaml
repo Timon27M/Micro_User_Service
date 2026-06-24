@@ -1,3 +1,9 @@
+grpc:
+  client:
+    account-service:
+      address: static://localhost:9071
+      negotiationType: plaintext
+
 server:
   port: ${SERVER_PORT}
 
