@@ -11,6 +11,7 @@ import java.util.UUID;
 @Slf4j
 @Component
 public class AccountGrpcClient {
+
     @GrpcClient("account-service")
     private AccountServiceGrpc.AccountServiceBlockingStub accountStub;
 
