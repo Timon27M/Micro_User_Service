@@ -9,7 +9,7 @@ server:
 
 spring:
   application:
-     name: MicroUserService
+     name: user-service
 
   import: optional:file:.env[.properties]
 
@@ -71,6 +71,17 @@ spring:
     locations: classpath:db/migration
     validate-on-migrate: true
     clean-disabled: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+    register-with-eureka: true
+    fetch-registry: true
+
+  instance:
+    prefer-ip-address: true
+
 
 logging:
   level:
